@@ -1,74 +1,125 @@
-# PDF.AI — Chat With Your PDFs (Flask + Supabase + Gemini + pgvector)
+# 📄 PDF-CHAT-ASSISTENT — AI Chat With Your PDFs
 
-PDF.AI is a full-stack AI-powered web application that lets users upload PDFs and chat with them using natural language.  
-The assistant answers **strictly based on the uploaded PDF content** and rejects questions that are outside the document context.
+PDF-CHAT-ASSISTENT is an AI-powered web application that allows users to upload PDFs and chat with them using natural language.  
+The assistant answers **strictly based on the uploaded PDF content** and rejects any out-of-context questions.
 
-This project is built using **Flask + Tailwind CSS UI**, **Supabase Auth (Email + Google)**, **Supabase Storage** for PDF uploads, **Supabase pgvector** for semantic search, and **Google Gemini** for embeddings + answer generation.
+Built using **Flask, Google Gemini, Supabase (Auth + Storage + pgvector)** with a premium dark glass UI.
 
 ---
 
 ## 🚀 Features
 
-✅ **Upload PDF & Start Chat**  
-Upload any PDF and instantly begin asking questions.
-
-✅ **PDF-Only Answers (No Hallucinations)**  
-If the answer is not present inside the PDF context, the assistant replies:  
-`Is PDF me iska answer available nahi hai.`
-
-✅ **Semantic Search (pgvector)**  
-PDF content is chunked, embedded using Gemini embeddings, and stored in Supabase using pgvector for fast similarity search.
-
-✅ **Chat History Stored**  
-Each chat message is stored in Supabase so users can continue conversations later.
-
-✅ **Authentication**
-- Email + Password Login
-- Google OAuth Login
-- Profile completion flow if user info is missing
-
-✅ **Premium Dark Glass UI**
-Modern futuristic UI using Tailwind CSS (dark glass theme, sidebar history, smooth UX).
-
-✅ **Smart Summary Command**
-Type `summary` or `summarize` to generate a structured summary of the PDF.
+- 📄 Upload PDF and start chatting instantly
+- 🧠 AI-powered answers using Google Gemini
+- 🔍 Semantic search using Supabase pgvector
+- 🚫 No hallucinations — PDF-only answers
+- 🗄️ Persistent chat history
+- 🔐 Authentication
+  - Email & Password
+  - Google OAuth
+  - Profile completion flow
+- 🌙 Premium dark glass UI (Tailwind CSS)
+- 🧾 Smart commands like `summary`, `summarize`
+- ☁️ Deployable on Vercel (Free Tier)
 
 ---
 
-## 🧠 Tech Stack
+## 🧠 How the Project Works (High-Level Flow)
 
-**Backend**
-- Flask (Python)
-- Google Gemini API (LLM + Embeddings)
-
-**Database / Auth / Storage**
-- Supabase Auth (Email + Google)
-- Supabase PostgreSQL
-- Supabase Storage (PDF file uploads)
-- Supabase pgvector (vector similarity search)
-
-**Frontend**
-- HTML + Jinja Templates
-- Tailwind CSS (Premium dark glass UI)
+1. User logs in using Email/Password or Google  
+2. User uploads a PDF  
+3. PDF is stored in Supabase Storage  
+4. Text is extracted from the PDF  
+5. Text is split into adaptive chunks  
+6. Each chunk is embedded using Gemini Embeddings  
+7. Embeddings are stored in Supabase pgvector  
+8. User asks a question → semantic search → Gemini answer  
+9. Chat history is saved and shown in sidebar  
 
 ---
 
-## 📂 Project Flow (How it Works)
+## 🛠️ Tech Stack
 
-1. User logs in (Email/Password or Google).
-2. User uploads a PDF.
-3. PDF is saved in **Supabase Storage**.
-4. Text is extracted and divided into chunks.
-5. Each chunk is embedded using Gemini Embeddings.
-6. Embeddings are stored in **Supabase pgvector**.
-7. User chats with the PDF:
-   - Query → embedding → pgvector similarity search → best chunks
-   - Gemini generates answer only from retrieved context
+**Backend:** Flask (Python)  
+**AI:** Google Gemini (LLM + Embeddings)  
+**Database:** Supabase PostgreSQL + pgvector  
+**Storage:** Supabase Storage  
+**Frontend:** Jinja + Tailwind CSS  
+**Deployment:** Vercel (Free Tier)
 
 ---
 
-## ⚙️ Setup (Local)
+## 🗄️ Supabase SQL Schema
 
-### 1) Install dependencies
+```sql
+create extension if not exists vector;
+
+create table users (
+  id uuid primary key,
+  email text unique,
+  username text unique,
+  first_name text,
+  last_name text,
+  phone_no text,
+  created_at timestamp default now()
+);
+
+create table pdf_files (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references users(id),
+  filename text,
+  original_filename text,
+  storage_path text,
+  created_at timestamp default now()
+);
+
+create table pdf_chunks (
+  id bigserial primary key,
+  pdf_id uuid,
+  user_id uuid,
+  content text,
+  embedding vector(768)
+);
+
+create table chat_history (
+  id bigserial primary key,
+  pdf_id uuid,
+  user_id uuid,
+  question text,
+  answer text,
+  created_at timestamp default now()
+);
+```
+
+---
+
+## ⚙️ Environment Variables
+
+```env
+FLASK_SECRET=supersecretkey
+GEMINI_API_KEY=AIzaSyXXXXXXXX
+SUPABASE_URL=https://xxxx.supabase.co
+SUPABASE_SERVICE_KEY=eyJhbGciOi...
+SUPABASE_KEY=sb_publishable...
+
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your@gmail.com
+MAIL_PASSWORD=abcdabcdabcdabcd
+MAIL_FROM=your@gmail.com
+```
+
+---
+
+## ▶️ Run Locally
+
 ```bash
 pip install -r requirements.txt
+python run.py
+```
+
+---
+
+## 📄 License
+
+MIT License
